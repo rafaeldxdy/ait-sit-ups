@@ -1,0 +1,2358 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#F8FAFC">
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0B0F19">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>AI Sit Ups</title>
+
+    <!-- Dynamic PWA Manifest (Populated with real PNG icons & origin URL on load for Android WebAPK) -->
+    <link id="pwa-manifest" rel="manifest" href="">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Identity Services (OAuth2 for Google Drive Sync) -->
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        /* ==================== SYSTEM THEME VARIABLES ==================== */
+        :root {
+            --bg-app: #F8FAFC;
+            --bg-card: #FFFFFF;
+            --bg-subtle: #F1F5F9;
+            --bg-header: rgba(248, 250, 252, 0.92);
+            --text-primary: #0F172A;
+            --text-secondary: #475569;
+            --text-muted: #64748B;
+            --border-color: #E2E8F0;
+            --border-strong: #CBD5E1;
+            --accent-blue: #2563EB;
+            --accent-blue-bg: rgba(59, 130, 246, 0.12);
+            --accent-amber: #D97706;
+            --accent-amber-bg: rgba(245, 158, 11, 0.14);
+            --circle-gradient-from: #FFFFFF;
+            --circle-gradient-to: #E2E8F0;
+            --shadow-card: 0 4px 20px -2px rgba(15, 23, 42, 0.06);
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg-app: #0B0F19;
+                --bg-card: #111827;
+                --bg-subtle: #0F172A;
+                --bg-header: rgba(11, 15, 25, 0.92);
+                --text-primary: #F9FAFB;
+                --text-secondary: #CBD5E1;
+                --text-muted: #94A3B8;
+                --border-color: #1F2937;
+                --border-strong: #374151;
+                --accent-blue: #3B82F6;
+                --accent-blue-bg: rgba(59, 130, 246, 0.14);
+                --accent-amber: #FBBF24;
+                --accent-amber-bg: rgba(245, 158, 11, 0.15);
+                --circle-gradient-from: #1F2937;
+                --circle-gradient-to: #111827;
+                --shadow-card: 0 10px 25px -5px rgba(0, 0, 0, 0.45);
+            }
+        }
+
+        * {
+            font-family: 'Inter', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+            box-sizing: border-box;
+        }
+
+        input, textarea, select {
+            user-select: auto;
+        }
+
+        body {
+            background-color: var(--bg-app);
+            color: var(--text-primary);
+            overscroll-behavior-y: none;
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+
+        .app-header, .app-nav {
+            background-color: var(--bg-header);
+            border-color: var(--border-color);
+        }
+
+        .theme-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-card);
+            transition: background-color 0.25s ease, border-color 0.25s ease;
+        }
+
+        .theme-subtle {
+            background-color: var(--bg-subtle);
+            border: 1px solid var(--border-color);
+        }
+
+        .theme-input {
+            background-color: var(--bg-subtle);
+            border: 1px solid var(--border-strong);
+            color: var(--text-primary);
+        }
+
+        .theme-input:focus {
+            border-color: #3B82F6;
+            outline: none;
+        }
+
+        .text-main { color: var(--text-primary); }
+        .text-sub { color: var(--text-secondary); }
+        .text-muted-theme { color: var(--text-muted); }
+        .border-theme { border-color: var(--border-color); }
+
+        .tap-circle {
+            background: linear-gradient(180deg, var(--circle-gradient-from) 0%, var(--circle-gradient-to) 100%);
+            transition: transform 0.12s ease, border-color 0.2s ease, opacity 0.2s ease;
+        }
+
+        .tap-circle:active:not(:disabled) {
+            transform: scale(0.95);
+        }
+
+        .tap-pulse:active:not(:disabled) {
+            transform: scale(0.97);
+        }
+
+        .progress-ring-circle {
+            transition: stroke-dashoffset 0.35s linear;
+            transform: rotate(-90deg);
+            transform-origin: 50% 50%;
+        }
+
+        ::-webkit-scrollbar {
+            width: 4px;
+            height: 4px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-strong);
+            border-radius: 9999px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between antialiased selection:bg-blue-500 selection:text-white">
+
+    <!-- Top Header -->
+    <header class="app-header sticky top-0 z-30 backdrop-blur-md border-b px-4 py-3.5 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+            <div class="w-10 h-10 rounded-xl bg-blue-500 flex items-center justify-center text-white shadow-sm shadow-blue-500/25 shrink-0">
+                <!-- Custom SVG Icon: Athlete doing a sit-up (abdominal) -->
+                <svg class="w-7 h-7" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Exercise Mat -->
+                    <rect x="8" y="48" width="48" height="4" rx="2" fill="#0B0F19" fill-opacity="0.4"/>
+                    <!-- Head -->
+                    <circle cx="19" cy="21" r="5" fill="#FFFFFF"/>
+                    <!-- Raised Torso (V-shape sit-up posture) -->
+                    <path d="M22 28L31 44" stroke="#FFFFFF" stroke-width="6.5" stroke-linecap="round"/>
+                    <!-- Arm reaching forward / behind head -->
+                    <path d="M23 30L33 27" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>
+                    <!-- Bent Knees & Legs -->
+                    <path d="M31 44L42 29L49 44" stroke="#FFFFFF" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    <!-- Foot anchored on mat -->
+                    <path d="M48 44H53" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round"/>
+                </svg>
+            </div>
+            <div>
+                <h1 class="font-extrabold text-base tracking-tight text-main leading-none"><span class="text-blue-500">AI</span> Sit Ups</h1>
+                <p id="header-subtitle" class="text-[11px] text-muted-theme mt-1 font-medium">Treinador Inteligente</p>
+            </div>
+        </div>
+        <button onclick="openTestModal()" class="theme-subtle text-xs font-semibold px-3 py-2 rounded-xl text-main hover:border-amber-500/50 flex items-center gap-1.5 transition">
+            <i data-lucide="gauge" class="w-3.5 h-3.5 text-amber-500"></i>
+            <span>Treino Teste</span>
+        </button>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-1 w-full max-w-md mx-auto px-4 pt-4 pb-24 space-y-4">
+
+        <!-- ==================== TAB 1: TREINAR ==================== -->
+        <section id="tab-workout" class="space-y-4">
+
+            <!-- Calibration Prompt Banner -->
+            <div id="calibration-banner" class="hidden rounded-2xl theme-card border-amber-500/40 p-4">
+                <div class="flex items-start gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-500 shrink-0 mt-0.5">
+                        <i data-lucide="sparkles" class="w-5 h-5"></i>
+                    </div>
+                    <div class="flex-1">
+                        <h2 class="text-sm font-bold text-main">Descubra a resistência do seu core</h2>
+                        <p class="text-xs text-sub mt-1 leading-relaxed">
+                            Faça um <strong>Treino Teste</strong> rápido de abdominais até a fadiga para a IA calibrar suas séries e tempo de descanso.
+                        </p>
+                        <button onclick="openTestModal()" class="mt-3 w-full py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition flex items-center justify-center gap-1.5 shadow-sm">
+                            <i data-lucide="play" class="w-3.5 h-3.5 fill-current"></i>
+                            Iniciar Treino Teste Agora
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AI Coach Plan Card (Idle State) -->
+            <div id="workout-overview" class="space-y-4">
+                <div class="rounded-2xl theme-card p-4">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-blue-500 bg-blue-500/10 px-2.5 py-1 rounded-lg border border-blue-500/20">
+                            <i data-lucide="cpu" class="w-3.5 h-3.5"></i>
+                            Plano Atual da IA
+                        </span>
+                        <span id="plan-session-badge" class="text-xs font-semibold text-muted-theme">Treino #1</span>
+                    </div>
+
+                    <div class="mb-3">
+                        <p class="text-xs text-sub mb-2 font-medium">Meta de abdominais por série:</p>
+                        <div id="plan-sets-preview" class="grid grid-cols-4 gap-2"></div>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2 pt-3 border-t border-theme text-center">
+                        <div class="theme-subtle rounded-xl p-2.5">
+                            <span class="block text-[10px] uppercase tracking-wider text-muted-theme font-bold">Total Alvo</span>
+                            <span id="plan-total-reps" class="text-base font-extrabold text-main">0</span>
+                        </div>
+                        <div class="theme-subtle rounded-xl p-2.5">
+                            <span class="block text-[10px] uppercase tracking-wider text-muted-theme font-bold">Séries</span>
+                            <span id="plan-total-sets" class="text-base font-extrabold text-main">0</span>
+                        </div>
+                        <div class="theme-subtle rounded-xl p-2.5">
+                            <span class="block text-[10px] uppercase tracking-wider text-muted-theme font-bold">Descanso</span>
+                            <span id="plan-rest-time" class="text-base font-extrabold text-amber-500">45s</span>
+                        </div>
+                    </div>
+
+                    <div class="mt-3 p-3 rounded-xl theme-subtle flex items-start gap-2.5">
+                        <i data-lucide="bot" class="w-4 h-4 text-blue-500 shrink-0 mt-0.5"></i>
+                        <p id="plan-ai-rationale" class="text-xs text-sub leading-relaxed">
+                            Plano inicial calibrado para fortalecer o reto abdominal, estabilizar o core e proteger a lombar.
+                        </p>
+                    </div>
+
+                    <button onclick="startActiveWorkout()" class="mt-4 w-full py-4 rounded-2xl bg-blue-500 hover:bg-blue-400 active:bg-blue-600 text-white font-extrabold text-base shadow-lg shadow-blue-500/25 transition flex items-center justify-center gap-2 tap-pulse">
+                        <i data-lucide="play" class="w-5 h-5 fill-current"></i>
+                        COMEÇAR TREINO
+                    </button>
+                </div>
+
+                <div class="rounded-2xl theme-card p-3.5 flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-xl theme-subtle flex items-center justify-center">
+                            <i data-lucide="trophy" class="w-4 h-4 text-amber-500"></i>
+                        </div>
+                        <div>
+                            <p class="text-xs font-bold text-main">Base do Treino Teste</p>
+                            <p id="baseline-summary-text" class="text-[11px] text-muted-theme">Capacidade máxima registrada: 20 reps</p>
+                        </div>
+                    </div>
+                    <button onclick="openTestModal()" class="text-xs font-bold text-blue-500 hover:text-blue-400 px-2.5 py-1.5 rounded-lg">
+                        Refazer
+                    </button>
+                </div>
+            </div>
+
+            <!-- Active Workout Execution View -->
+            <div id="workout-active" class="hidden space-y-4">
+                <div class="flex items-center justify-between theme-card rounded-2xl px-4 py-3">
+                    <div>
+                        <span id="active-set-label" class="text-xs font-bold uppercase tracking-wider text-blue-500">Série 1 de 4</span>
+                        <p class="text-xs text-sub mt-0.5">Meta: <strong id="active-set-target" class="text-main">15 repetições</strong></p>
+                    </div>
+                    <button type="button" onclick="handleEarlyFinishRequest()" class="text-xs font-bold text-rose-500 bg-rose-500/10 border border-rose-500/30 hover:bg-rose-500/20 px-3 py-2 rounded-xl transition flex items-center gap-1.5">
+                        <i data-lucide="flag" class="w-3.5 h-3.5"></i>
+                        <span>Encerrar</span>
+                    </button>
+                </div>
+
+                <div id="active-sets-dots" class="flex gap-1.5"></div>
+
+                <!-- STATE A: REP COUNTER -->
+                <div id="state-counting" class="rounded-3xl theme-card p-5 flex flex-col items-center text-center">
+                    <p id="counting-instruction" class="text-xs font-medium text-sub mb-3">Toque no círculo a cada abdominal concluído</p>
+
+                    <button id="btn-rep-circle" type="button" onclick="incrementRep()" class="tap-circle relative w-52 h-52 rounded-full border-4 border-blue-500/50 shadow-xl flex flex-col items-center justify-center focus:outline-none">
+                        <div class="flex items-baseline justify-center">
+                            <span id="current-rep-count" class="text-7xl font-black text-main tracking-tighter">0</span>
+                            <span id="current-rep-target-inline" class="text-2xl font-bold text-muted-theme ml-1">/15</span>
+                        </div>
+                        <span id="rep-circle-sublabel" class="text-xs font-bold uppercase tracking-widest text-blue-500 mt-1">+1 Sit Up</span>
+                    </button>
+
+                    <div class="flex items-center gap-3 mt-5">
+                        <button id="btn-dec-rep" type="button" onclick="decrementRep()" class="w-12 h-12 rounded-2xl theme-subtle text-main flex items-center justify-center active:scale-95 transition" aria-label="Diminuir 1 repetição">
+                            <i data-lucide="minus" class="w-5 h-5"></i>
+                        </button>
+                        <button id="btn-fill-target" type="button" onclick="fillTargetReps()" class="px-4 h-12 rounded-2xl theme-subtle text-xs font-bold text-main hover:border-blue-500/50 transition">
+                            Completar Meta (<span id="btn-target-hint">15</span>)
+                        </button>
+                        <button id="btn-inc-rep" type="button" onclick="incrementRep()" class="w-12 h-12 rounded-2xl theme-subtle text-main flex items-center justify-center active:scale-95 transition" aria-label="Adicionar 1 repetição">
+                            <i data-lucide="plus" class="w-5 h-5"></i>
+                        </button>
+                    </div>
+
+                    <button id="btn-partial-set" type="button" onclick="completeCurrentSet(false)" class="mt-5 w-full py-3.5 rounded-2xl theme-subtle hover:border-amber-500/50 text-sub font-bold text-xs transition flex items-center justify-center gap-2">
+                        <i data-lucide="pause-circle" class="w-4 h-4 text-amber-500"></i>
+                        Não consegui completar a meta (Ir para descanso)
+                    </button>
+                </div>
+
+                <!-- STATE B: REST TIMER -->
+                <div id="state-resting" class="hidden rounded-3xl theme-card border-amber-500/40 p-5 flex flex-col items-center text-center">
+                    <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-amber-500 bg-amber-500/15 px-3 py-1 rounded-full mb-3">
+                        <i data-lucide="timer" class="w-3.5 h-3.5"></i>
+                        Pausa de Descanso
+                    </span>
+
+                    <div class="relative w-48 h-48 flex items-center justify-center my-1">
+                        <svg class="w-full h-full" viewBox="0 0 120 120">
+                            <circle class="text-slate-300 dark:text-slate-800" stroke-width="8" stroke="currentColor" fill="transparent" r="52" cx="60" cy="60" />
+                            <circle id="rest-progress-circle" class="text-amber-500 progress-ring-circle" stroke-width="8" stroke-dasharray="326.72" stroke-dashoffset="0" stroke-linecap="round" stroke="currentColor" fill="transparent" r="52" cx="60" cy="60" />
+                        </svg>
+                        <div class="absolute inset-0 flex flex-col items-center justify-center">
+                            <span id="rest-seconds-display" class="text-5xl font-black text-main tracking-tight">45</span>
+                            <span class="text-[11px] font-semibold uppercase tracking-wider text-muted-theme mt-0.5">segundos</span>
+                        </div>
+                    </div>
+
+                    <p id="next-set-preview-text" class="text-xs text-sub mt-2 font-medium">
+                        Próxima: Série 2 • Meta de 14 sit ups
+                    </p>
+
+                    <div class="grid grid-cols-2 gap-3 w-full mt-5">
+                        <button type="button" onclick="addRestTime(15)" class="py-3.5 px-4 rounded-2xl theme-subtle hover:border-amber-500/50 text-main font-bold text-sm transition flex items-center justify-center gap-1.5">
+                            <i data-lucide="plus" class="w-4 h-4 text-amber-500"></i>
+                            15 seg
+                        </button>
+                        <button type="button" onclick="skipRest()" class="py-3.5 px-4 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-sm transition flex items-center justify-center gap-1.5 shadow-md">
+                            <span>Pular Pausa</span>
+                            <i data-lucide="skip-forward" class="w-4 h-4 fill-current"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- ==================== TAB 2: ESTATÍSTICAS & HISTÓRICO ==================== -->
+        <section id="tab-stats" class="hidden space-y-4">
+            <div class="grid grid-cols-2 gap-3">
+                <div class="rounded-2xl theme-card p-3.5">
+                    <div class="flex items-center justify-between text-muted-theme mb-1">
+                        <span class="text-[11px] font-bold uppercase tracking-wider">Total Acumulado</span>
+                        <i data-lucide="flame" class="w-4 h-4 text-blue-500"></i>
+                    </div>
+                    <p id="stat-total-reps" class="text-2xl font-black text-main">0</p>
+                    <p class="text-[11px] text-muted-theme mt-0.5">sit ups concluídos</p>
+                </div>
+
+                <div class="rounded-2xl theme-card p-3.5">
+                    <div class="flex items-center justify-between text-muted-theme mb-1">
+                        <span class="text-[11px] font-bold uppercase tracking-wider">Recorde (1 Série)</span>
+                        <i data-lucide="award" class="w-4 h-4 text-amber-500"></i>
+                    </div>
+                    <p id="stat-max-set" class="text-2xl font-black text-main">0</p>
+                    <p class="text-[11px] text-muted-theme mt-0.5">máximo sem parar</p>
+                </div>
+
+                <div class="rounded-2xl theme-card p-3.5">
+                    <div class="flex items-center justify-between text-muted-theme mb-1">
+                        <span class="text-[11px] font-bold uppercase tracking-wider">Treinos Feitos</span>
+                        <i data-lucide="calendar-check" class="w-4 h-4 text-sky-500"></i>
+                    </div>
+                    <p id="stat-workouts-count" class="text-2xl font-black text-main">0</p>
+                    <p class="text-[11px] text-muted-theme mt-0.5">sessões registradas</p>
+                </div>
+
+                <div class="rounded-2xl theme-card p-3.5">
+                    <div class="flex items-center justify-between text-muted-theme mb-1">
+                        <span class="text-[11px] font-bold uppercase tracking-wider">Média / Treino</span>
+                        <i data-lucide="trending-up" class="w-4 h-4 text-indigo-500"></i>
+                    </div>
+                    <p id="stat-avg-reps" class="text-2xl font-black text-main">0</p>
+                    <p class="text-[11px] text-muted-theme mt-0.5">abdominais por sessão</p>
+                </div>
+
+                <div class="rounded-2xl theme-card p-3.5">
+                    <div class="flex items-center justify-between text-muted-theme mb-1">
+                        <span class="text-[11px] font-bold uppercase tracking-wider">Calorias (Último / Total)</span>
+                        <i data-lucide="zap" class="w-4 h-4 text-orange-500"></i>
+                    </div>
+                    <p id="stat-calories" class="text-xl font-black text-main">0 / 0 kcal</p>
+                    <p class="text-[11px] text-muted-theme mt-0.5">estimativa pelo seu peso</p>
+                </div>
+
+                <div class="rounded-2xl theme-card p-3.5">
+                    <div class="flex items-center justify-between text-muted-theme mb-1">
+                        <span class="text-[11px] font-bold uppercase tracking-wider">Tronco Elevado</span>
+                        <i data-lucide="dumbbell" class="w-4 h-4 text-blue-500"></i>
+                    </div>
+                    <p id="stat-tonnage" class="text-xl font-black text-main">0 kg</p>
+                    <p id="stat-streak-label" class="text-[11px] text-blue-500 font-semibold mt-0.5">Streak: 0 sessões</p>
+                </div>
+            </div>
+
+            <div class="rounded-2xl theme-card p-4">
+                <div class="flex items-center justify-between mb-3">
+                    <div>
+                        <h3 class="text-sm font-bold text-main">Evolução de Volume</h3>
+                        <p class="text-[11px] text-muted-theme">Total de sit ups nos últimos treinos</p>
+                    </div>
+                </div>
+                <div id="chart-container" class="w-full h-40 flex items-center justify-center"></div>
+            </div>
+
+            <div class="space-y-2.5">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-muted-theme px-1">Histórico de Sessões</h3>
+                <div id="history-list" class="space-y-2.5"></div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 3: PERFIL ==================== -->
+        <section id="tab-profile" class="hidden space-y-4">
+            <div class="rounded-2xl theme-card p-4">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <span class="text-[11px] font-bold uppercase tracking-wider text-amber-500">Avaliação Física</span>
+                        <h3 class="text-base font-bold text-main mt-0.5">Treino Teste de Resistência Abdominal</h3>
+                    </div>
+                    <div class="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-500">
+                        <i data-lucide="gauge" class="w-5 h-5"></i>
+                    </div>
+                </div>
+                <p class="text-xs text-sub mt-2 leading-relaxed">
+                    Refaça o teste máximo sempre que sentir que seu core ganhou resistência ou após ficar um período sem treinar. A IA recalcula toda a sua planilha de 4 séries a partir dele.
+                </p>
+                <div class="mt-3 p-3 rounded-xl theme-subtle flex items-center justify-between">
+                    <div>
+                        <span class="text-[11px] text-muted-theme block">Último resultado do teste</span>
+                        <strong id="profile-last-test" class="text-sm font-bold text-main">Não realizado (Base: 20 reps)</strong>
+                    </div>
+                    <button onclick="openTestModal()" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition shadow-sm">
+                        Fazer Teste
+                    </button>
+                </div>
+            </div>
+
+            <div class="rounded-2xl theme-card p-4 space-y-3">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h3 class="text-base font-bold text-main">Dias de Treino & Lembretes</h3>
+                        <p class="text-xs text-muted-theme mt-0.5">Toque nos dias da semana em que você treina</p>
+                    </div>
+                    <div class="w-9 h-9 rounded-xl bg-blue-500/15 text-blue-500 flex items-center justify-center">
+                        <i data-lucide="calendar-days" class="w-4 h-4"></i>
+                    </div>
+                </div>
+
+                <div id="weekday-selector" class="grid grid-cols-7 gap-1.5"></div>
+
+                <div id="schedule-ai-feedback" class="p-3 rounded-xl theme-subtle border border-theme transition-all">
+                    <div class="flex items-start gap-2.5">
+                        <div id="schedule-ai-icon-wrap" class="w-6 h-6 rounded-lg bg-blue-500/15 text-blue-500 flex items-center justify-center shrink-0 mt-0.5">
+                            <i id="schedule-ai-icon" data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-center justify-between gap-2">
+                                <span id="schedule-ai-badge" class="text-[10px] font-extrabold uppercase tracking-wider text-blue-500">
+                                    Análise de Recuperação IA
+                                </span>
+                                <span id="schedule-ai-spinner" class="hidden w-3.5 h-3.5 border-2 border-blue-500/30 border-t-blue-500 rounded-full animate-spin"></span>
+                            </div>
+                            <p id="schedule-ai-text" class="text-xs text-sub mt-1 leading-relaxed">
+                                Selecione seus dias de treino acima para a IA avaliar o espaçamento e a recuperação da parede abdominal e lombar.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pt-2 border-t border-theme flex items-center justify-between gap-2">
+                    <div>
+                        <span class="text-xs font-bold text-main block">Lembretes nos dias de treino</span>
+                        <span id="notif-status-text" class="text-[11px] text-muted-theme">06:30 • 17:30 • 20:00 (se não treinou)</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="testNotification()" class="px-2.5 py-2 rounded-xl theme-subtle text-[11px] font-bold text-main hover:border-blue-500/50 transition">
+                            Testar
+                        </button>
+                        <button type="button" id="btn-toggle-notif" onclick="toggleNotifications()" class="px-3 py-2 rounded-xl bg-blue-500/15 text-blue-500 border border-blue-500/30 text-xs font-bold transition">
+                            Ativar
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="rounded-2xl theme-card p-4 space-y-3.5">
+                <div>
+                    <h3 class="text-base font-bold text-main">Seus Dados Físicos</h3>
+                    <p class="text-xs text-muted-theme mt-0.5">Usados pela IA para estimar carga do tronco e gasto energético.</p>
+                </div>
+
+                <div class="grid grid-cols-3 gap-2.5">
+                    <div>
+                        <label class="block text-[11px] font-semibold text-sub mb-1">Idade (anos)</label>
+                        <input id="input-age" type="number" inputmode="numeric" placeholder="35" class="theme-input w-full px-3 py-2.5 rounded-xl text-sm font-bold">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-semibold text-sub mb-1">Peso (kg)</label>
+                        <input id="input-weight" type="number" inputmode="decimal" placeholder="90" class="theme-input w-full px-3 py-2.5 rounded-xl text-sm font-bold">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-semibold text-sub mb-1">Altura (cm)</label>
+                        <input id="input-height" type="number" inputmode="numeric" placeholder="168" class="theme-input w-full px-3 py-2.5 rounded-xl text-sm font-bold">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-[11px] font-semibold text-sub mb-1">Objetivo Principal</label>
+                    <select id="input-goal" class="theme-input w-full px-3 py-2.5 rounded-xl text-sm font-bold">
+                        <option value="resistencia">Aumentar resistência e máximo de sit ups</option>
+                        <option value="definicao">Fortalecimento e definição do core</option>
+                        <option value="condicionamento">Estabilidade lombar e condicionamento</option>
+                    </select>
+                </div>
+
+                <button onclick="saveUserProfile()" class="w-full py-3.5 rounded-xl bg-blue-500 hover:bg-blue-400 text-white font-extrabold text-sm transition shadow-md shadow-blue-500/20">
+                    Salvar Dados e Atualizar IA
+                </button>
+            </div>
+
+            <!-- Cloud Sync Card -->
+            <div class="rounded-2xl theme-card p-4 space-y-3.5">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-9 h-9 rounded-xl bg-sky-500/15 border border-sky-500/30 flex items-center justify-center text-sky-500">
+                            <i data-lucide="cloud" class="w-4 h-4"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-sm font-bold text-main">Google Drive</h3>
+                            <p id="drive-last-sync-text" class="text-[11px] text-muted-theme">Nunca sincronizado</p>
+                        </div>
+                    </div>
+                    <span id="drive-status-badge" class="inline-flex items-center gap-1.5 text-[10px] font-bold px-2.5 py-1 rounded-full bg-slate-500/15 text-muted-theme">
+                        <span id="drive-status-dot" class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
+                        <span id="drive-status-label">Desconectado</span>
+                    </span>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2.5">
+                    <button type="button" id="btn-drive-connect" onclick="connectGoogleDrive(false)" class="py-3 px-3 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-xs transition flex items-center justify-center gap-1.5 shadow-sm">
+                        <i data-lucide="log-in" class="w-3.5 h-3.5"></i>
+                        <span>Conectar Drive</span>
+                    </button>
+                    <button type="button" id="btn-drive-sync" onclick="syncGoogleDriveNow(false)" class="py-3 px-3 rounded-xl theme-subtle hover:border-sky-500/50 text-main font-bold text-xs transition flex items-center justify-center gap-1.5">
+                        <i id="icon-drive-sync" data-lucide="refresh-cw" class="w-3.5 h-3.5 text-sky-500"></i>
+                        <span>Sincronizar</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="rounded-2xl theme-card p-4 flex items-center justify-between">
+                <div>
+                    <h4 class="text-xs font-bold text-main">Reiniciar Aplicativo</h4>
+                    <p class="text-[11px] text-muted-theme">Apaga histórico e volta ao início</p>
+                </div>
+                <button onclick="confirmResetApp()" class="px-3 py-2 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-500 text-xs font-bold hover:bg-rose-500/20 transition">
+                    Limpar Dados
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Bottom Navigation Bar -->
+    <nav class="app-nav fixed bottom-0 inset-x-0 z-30 backdrop-blur-md border-t px-2 py-2">
+        <div class="max-w-md mx-auto grid grid-cols-3 gap-1">
+            <button onclick="switchTab('workout')" id="nav-workout" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-blue-500 bg-blue-500/10 transition">
+                <i data-lucide="dumbbell" class="w-5 h-5"></i>
+                <span class="text-[11px] font-bold mt-1">Treinar</span>
+            </button>
+            <button onclick="switchTab('stats')" id="nav-stats" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-muted-theme hover:text-main transition">
+                <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
+                <span class="text-[11px] font-semibold mt-1">Estatísticas</span>
+            </button>
+            <button onclick="switchTab('profile')" id="nav-profile" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-muted-theme hover:text-main transition">
+                <i data-lucide="user-cog" class="w-5 h-5"></i>
+                <span class="text-[11px] font-semibold mt-1">Perfil</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- ==================== MODAL 1: TREINO TESTE (CALIBRAÇÃO) ==================== -->
+    <div id="modal-test" style="background-color: var(--bg-app);" class="fixed inset-0 z-50 hidden flex flex-col justify-between p-4 overflow-y-auto">
+        <div class="max-w-md w-full mx-auto flex-1 flex flex-col justify-between py-2">
+            <div class="flex items-center justify-between">
+                <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-amber-500 bg-amber-500/15 px-3 py-1.5 rounded-full border border-amber-500/30">
+                    <i data-lucide="gauge" class="w-3.5 h-3.5"></i>
+                    Treino Teste
+                </span>
+                <button onclick="closeTestModal()" class="p-2 rounded-xl theme-subtle text-sub hover:text-main">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="my-auto text-center space-y-5 py-4">
+                <div>
+                    <h2 class="text-2xl font-black text-main">Teste de Máximo Abdominal</h2>
+                    <p class="text-xs text-sub mt-1.5 max-w-xs mx-auto leading-relaxed">
+                        Faça o máximo de sit ups seguidos com boa postura, sem puxar o pescoço. Pare assim que sentir fadiga abdominal ou desconforto lombar.
+                    </p>
+                </div>
+
+                <div class="flex flex-col items-center">
+                    <button onclick="incrementTestRep()" class="tap-circle w-52 h-52 rounded-full border-4 border-amber-500/60 shadow-2xl flex flex-col items-center justify-center">
+                        <span id="test-rep-count" class="text-7xl font-black text-main tracking-tighter">0</span>
+                        <span class="text-xs font-bold uppercase tracking-widest text-amber-500 mt-1">Toque +1 Rep</span>
+                    </button>
+
+                    <div class="flex items-center gap-4 mt-4">
+                        <button onclick="decrementTestRep()" class="w-11 h-11 rounded-xl theme-subtle text-main flex items-center justify-center">
+                            <i data-lucide="minus" class="w-5 h-5"></i>
+                        </button>
+                        <span class="text-xs text-muted-theme font-medium">Ajuste manual</span>
+                        <button onclick="incrementTestRep()" class="w-11 h-11 rounded-xl theme-subtle text-main flex items-center justify-center">
+                            <i data-lucide="plus" class="w-5 h-5"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="space-y-2.5">
+                <button id="btn-submit-test" onclick="finishCalibrationTest()" class="w-full py-4 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-base shadow-lg shadow-amber-500/20 transition flex items-center justify-center gap-2">
+                    <i data-lucide="sparkles" class="w-5 h-5"></i>
+                    Concluir Teste e Gerar Treino com IA
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL 2: AVALIAÇÃO PÓS-TREINO ==================== -->
+    <div id="modal-feedback" style="background-color: var(--bg-app);" class="fixed inset-0 z-50 hidden flex flex-col justify-center p-4 overflow-y-auto">
+        <div class="max-w-md w-full mx-auto rounded-3xl theme-card p-5 space-y-5">
+            <div class="text-center">
+                <div class="w-12 h-12 rounded-2xl bg-blue-500/15 border border-blue-500/30 text-blue-500 flex items-center justify-center mx-auto mb-3">
+                    <i data-lucide="check-circle" class="w-6 h-6"></i>
+                </div>
+                <h2 class="text-xl font-black text-main">Treino Concluído!</h2>
+                <p id="feedback-summary-line" class="text-xs text-sub mt-1">Você completou 55 sit ups em 4 séries.</p>
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-sub mb-2.5 text-center">
+                    Como foi a intensidade deste treino?
+                </label>
+                <div class="grid grid-cols-2 gap-2.5" id="rpe-options">
+                    <button type="button" onclick="selectRPE('muito_facil', this)" class="rpe-btn p-3 rounded-2xl theme-subtle text-left transition">
+                        <span class="text-lg block mb-0.5">😎</span>
+                        <span class="text-xs font-bold text-main block">Muito Fácil</span>
+                        <span class="text-[10px] text-muted-theme">Core aguentou tranquilo</span>
+                    </button>
+                    <button type="button" onclick="selectRPE('ideal', this)" class="rpe-btn p-3 rounded-2xl theme-subtle border-2 border-blue-500 text-left transition">
+                        <span class="text-lg block mb-0.5">💪</span>
+                        <span class="text-xs font-bold text-blue-500 block">Na Medida</span>
+                        <span class="text-[10px] text-muted-theme">Queimação controlada</span>
+                    </button>
+                    <button type="button" onclick="selectRPE('dificil', this)" class="rpe-btn p-3 rounded-2xl theme-subtle text-left transition">
+                        <span class="text-lg block mb-0.5">🥵</span>
+                        <span class="text-xs font-bold text-main block">Muito Difícil</span>
+                        <span class="text-[10px] text-muted-theme">Abdômen queimou muito</span>
+                    </button>
+                    <button type="button" onclick="selectRPE('falhei', this)" class="rpe-btn p-3 rounded-2xl theme-subtle text-left transition">
+                        <span class="text-lg block mb-0.5">🪫</span>
+                        <span class="text-xs font-bold text-main block">Não Completei</span>
+                        <span class="text-[10px] text-muted-theme">Fadiga muscular antes do fim</span>
+                    </button>
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold text-sub mb-1.5">Observação para a IA (opcional)</label>
+                <input id="feedback-notes" type="text" placeholder="Ex: Desconforto na lombar/pescoço, cansado hoje, ou sobrou fôlego..." class="theme-input w-full px-3.5 py-3 rounded-xl text-xs font-medium">
+                <p class="text-[10px] text-muted-theme mt-1">A IA lê o que você escrever aqui para adaptar o volume do próximo treino.</p>
+            </div>
+
+            <button id="btn-save-feedback" type="button" onclick="submitWorkoutFeedback()" class="w-full py-4 rounded-2xl bg-blue-500 hover:bg-blue-400 text-white font-extrabold text-sm shadow-lg shadow-blue-500/20 transition flex items-center justify-center gap-2">
+                <i data-lucide="sparkles" class="w-4 h-4"></i>
+                Salvar e Adaptar Próximo Treino
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================== LOADING OVERLAY WITH MOTIVATIONAL QUOTE ==================== -->
+    <div id="loading-overlay" style="background-color: var(--bg-app);" class="fixed inset-0 z-50 hidden flex flex-col items-center justify-center p-6 text-center">
+        <div class="w-12 h-12 border-4 border-blue-500/25 border-t-blue-500 rounded-full animate-spin mb-5"></div>
+        <h3 id="loading-title" class="text-base font-extrabold text-main">Treinador IA analisando...</h3>
+        <p id="loading-desc" class="text-xs text-sub mt-1 max-w-xs">Calculando séries, repetições e tempo de descanso ideais para o fortalecimento do seu core.</p>
+
+        <div class="mt-7 max-w-xs w-full rounded-2xl theme-card p-4 border-blue-500/25">
+            <div class="flex items-center justify-center gap-1.5 text-blue-500 mb-1.5">
+                <i data-lucide="quote" class="w-3.5 h-3.5"></i>
+                <span class="text-[10px] font-bold uppercase tracking-widest">Inspiração</span>
+            </div>
+            <p id="loading-quote" class="text-xs font-semibold italic text-main leading-relaxed">
+                "A disciplina é a ponte entre metas e realizações."
+            </p>
+        </div>
+    </div>
+
+    <!-- ==================== CUSTOM CONFIRM DIALOG ==================== -->
+    <div id="confirm-dialog" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="max-w-xs w-full rounded-2xl theme-card p-5 text-center space-y-4">
+            <h3 id="confirm-title" class="text-base font-extrabold text-main">Tem certeza?</h3>
+            <p id="confirm-message" class="text-xs text-sub leading-relaxed">Esta ação não pode ser desfeita.</p>
+            <div class="grid grid-cols-2 gap-2.5">
+                <button type="button" id="confirm-cancel-btn" onclick="closeConfirmDialog()" class="py-2.5 rounded-xl theme-subtle text-xs font-bold text-main">Voltar</button>
+                <button type="button" id="confirm-ok-btn" class="py-2.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white text-xs font-bold">Confirmar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-full bg-slate-900 dark:bg-slate-800 border border-slate-700 text-white text-xs font-semibold shadow-xl transition-all whitespace-nowrap">
+        Mensagem
+    </div>
+
+    <script>
+        // ==================== CONFIGURATION & STATE ====================
+        const STORAGE_KEY = 'situps_pro_ai_state_v1';
+        const DEFAULT_DRIVE_CLIENT_ID = '942253694406-0kv4ctitqria8psnqom4193r2hn6ar7o.apps.googleusercontent.com';
+        const apiKey = ""; // Runtime-provided Gemini API Key
+
+        const MOTIVATIONAL_QUOTES = [
+            "A disciplina é a ponte entre metas e realizações.",
+            "Um core forte é a base de todo movimento poderoso e postura saudável.",
+            "Cada repetição abdominal hoje constrói estabilidade e resistência para amanhã.",
+            "A constância vence o talento quando o talento não é constante.",
+            "O corpo alcança o que a mente acredita e persiste em treinar.",
+            "Pequenos avanços diários geram resultados extraordinários ao longo dos meses.",
+            "A queimação no abdômen passa; a força e a resistência do seu core permanecem."
+        ];
+
+        function getDefaultState() {
+            return {
+                updatedAt: 0,
+                profile: {
+                    age: 35,
+                    weight: 90,
+                    height: 168,
+                    goal: 'resistencia'
+                },
+                calibration: {
+                    tested: false,
+                    maxReps: 20,
+                    lastTestDate: null
+                },
+                currentPlan: {
+                    sessionNumber: 1,
+                    sets: [15, 14, 13, 13],
+                    restSeconds: 45,
+                    rationale: 'Plano inicial calibrado para fortalecer o reto abdominal, estabilizar o core e proteger a lombar.'
+                },
+                schedule: {
+                    days: [1, 3, 5], // 0=Dom, 1=Seg, 2=Ter, 3=Qua, 4=Qui, 5=Sex, 6=Sab
+                    notificationsEnabled: false,
+                    times: ['06:30', '17:30', '20:00'],
+                    lastNotifiedSlot: {},
+                    aiEvaluation: {
+                        status: 'optimal',
+                        message: 'Excelente equilíbrio! Treinar segunda, quarta e sexta dá 48h de recuperação entre estímulos para a parede abdominal.'
+                    }
+                },
+                sync: {
+                    driveClientId: DEFAULT_DRIVE_CLIENT_ID,
+                    lastSyncAt: null,
+                    autoConnected: false
+                },
+                history: []
+            };
+        }
+
+        let appState = loadState();
+
+        // Active workout runtime state
+        let activeSession = {
+            inProgress: false,
+            isResting: false,
+            setLocked: false,
+            startTime: null,
+            currentSetIndex: 0,
+            currentReps: 0,
+            completedSets: [],
+            restRemaining: 0,
+            restTotal: 45,
+            restInterval: null
+        };
+
+        let testRepsCount = 0;
+        let selectedRPE = 'ideal';
+        let scheduleEvalTimeout = null;
+        let reminderCheckInterval = null;
+
+        // Google Drive Sync runtime variables
+        let googleAccessToken = null;
+        let googleTokenExpiresAt = 0;
+        let driveSyncFileId = null;
+        let isSyncingDrive = false;
+        let autoSyncInterval = null;
+        const DRIVE_SYNC_FILENAME = 'situps-pro-sync.json';
+
+        // ==================== STORAGE HELPERS ====================
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                const def = getDefaultState();
+                if (!raw) return def;
+                const parsed = JSON.parse(raw);
+                const savedClientId = parsed.sync && parsed.sync.driveClientId ? parsed.sync.driveClientId : '';
+                return {
+                    ...def,
+                    ...parsed,
+                    updatedAt: typeof parsed.updatedAt === 'number' ? parsed.updatedAt : 0,
+                    profile: { ...def.profile, ...(parsed.profile || {}) },
+                    calibration: { ...def.calibration, ...(parsed.calibration || {}) },
+                    currentPlan: { ...def.currentPlan, ...(parsed.currentPlan || {}) },
+                    schedule: {
+                        ...def.schedule,
+                        ...(parsed.schedule || {}),
+                        aiEvaluation: {
+                            ...def.schedule.aiEvaluation,
+                            ...(parsed.schedule?.aiEvaluation || {})
+                        }
+                    },
+                    sync: {
+                        ...def.sync,
+                        ...(parsed.sync || {}),
+                        driveClientId: savedClientId || DEFAULT_DRIVE_CLIENT_ID,
+                        autoConnected: Boolean(parsed.sync?.autoConnected)
+                    },
+                    history: Array.isArray(parsed.history) ? parsed.history : []
+                };
+            } catch (e) {
+                return getDefaultState();
+            }
+        }
+
+        function saveState(skipCloudSync = false) {
+            appState.updatedAt = Date.now();
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+            if (!skipCloudSync && googleAccessToken && Date.now() < googleTokenExpiresAt) {
+                syncGoogleDriveNow(true);
+            }
+        }
+
+        // ==================== AUDIO & HAPTICS ====================
+        let audioCtx = null;
+
+        function playBeep(freq = 660, duration = 0.14, type = 'sine', count = 1) {
+            try {
+                if (!audioCtx) {
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+                for (let i = 0; i < count; i++) {
+                    const startTime = audioCtx.currentTime + i * (duration + 0.08);
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(freq, startTime);
+                    gain.gain.setValueAtTime(0.18, startTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(startTime);
+                    osc.stop(startTime + duration);
+                }
+            } catch (e) {
+                // Ignore audio restriction errors
+            }
+        }
+
+        function vibrateDevice(pattern = 30) {
+            if (navigator.vibrate) {
+                navigator.vibrate(pattern);
+            }
+        }
+
+        // ==================== UI UTILITIES ====================
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.remove('hidden');
+            clearTimeout(toast._timeout);
+            toast._timeout = setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 3000);
+        }
+
+        function showLoading(title, desc) {
+            document.getElementById('loading-title').textContent = title;
+            document.getElementById('loading-desc').textContent = desc;
+            const quote = MOTIVATIONAL_QUOTES[Math.floor(Math.random() * MOTIVATIONAL_QUOTES.length)];
+            document.getElementById('loading-quote').textContent = `"${quote}"`;
+            document.getElementById('loading-overlay').classList.remove('hidden');
+        }
+
+        function hideLoading() {
+            document.getElementById('loading-overlay').classList.add('hidden');
+        }
+
+        function openConfirmDialog(title, message, onConfirmCallback, okText = 'Confirmar', okColorClass = 'bg-rose-500 hover:bg-rose-600 text-white') {
+            document.getElementById('confirm-title').textContent = title;
+            document.getElementById('confirm-message').textContent = message;
+            const okBtn = document.getElementById('confirm-ok-btn');
+            okBtn.textContent = okText;
+            okBtn.className = `py-2.5 rounded-xl text-xs font-bold transition ${okColorClass}`;
+            okBtn.onclick = () => {
+                closeConfirmDialog();
+                onConfirmCallback();
+            };
+            document.getElementById('confirm-dialog').classList.remove('hidden');
+        }
+
+        function closeConfirmDialog() {
+            document.getElementById('confirm-dialog').classList.add('hidden');
+        }
+
+        function switchTab(tabName) {
+            ['workout', 'stats', 'profile'].forEach(t => {
+                const sec = document.getElementById(`tab-${t}`);
+                const nav = document.getElementById(`nav-${t}`);
+                if (t === tabName) {
+                    sec.classList.remove('hidden');
+                    nav.classList.add('text-blue-500', 'bg-blue-500/10');
+                    nav.classList.remove('text-muted-theme');
+                } else {
+                    sec.classList.add('hidden');
+                    nav.classList.remove('text-blue-500', 'bg-blue-500/10');
+                    nav.classList.add('text-muted-theme');
+                }
+            });
+
+            if (tabName === 'stats') renderStatsAndHistory();
+            if (tabName === 'profile') populateProfileInputs();
+            lucide.createIcons();
+        }
+
+        // ==================== RENDERING MAIN SCREEN ====================
+        function renderAll() {
+            renderWorkoutPlan();
+            populateProfileInputs();
+            renderStatsAndHistory();
+            lucide.createIcons();
+        }
+
+        function renderWorkoutPlan() {
+            const banner = document.getElementById('calibration-banner');
+            if (!appState.calibration.tested) {
+                banner.classList.remove('hidden');
+            } else {
+                banner.classList.add('hidden');
+            }
+
+            const plan = appState.currentPlan;
+            document.getElementById('plan-session-badge').textContent = `Treino #${plan.sessionNumber}`;
+            document.getElementById('header-subtitle').textContent = `Sessão #${plan.sessionNumber} • ${plan.sets.reduce((a, b) => a + b, 0)} sit ups`;
+
+            const setsPreview = document.getElementById('plan-sets-preview');
+            setsPreview.innerHTML = plan.sets.map((reps, idx) => `
+                <div class="theme-subtle rounded-xl p-2.5 text-center">
+                    <span class="block text-[10px] font-bold text-muted-theme uppercase">Série ${idx + 1}</span>
+                    <span class="text-lg font-black text-blue-500 mt-0.5 block">${reps}</span>
+                </div>
+            `).join('');
+
+            const totalReps = plan.sets.reduce((sum, r) => sum + r, 0);
+            document.getElementById('plan-total-reps').textContent = totalReps;
+            document.getElementById('plan-total-sets').textContent = plan.sets.length;
+            document.getElementById('plan-rest-time').textContent = `${plan.restSeconds}s`;
+            document.getElementById('plan-ai-rationale').textContent = plan.rationale;
+
+            const testInfo = appState.calibration.tested
+                ? `Capacidade máxima: ${appState.calibration.maxReps} reps (${appState.calibration.lastTestDate})`
+                : `Estimativa inicial: ${appState.calibration.maxReps} reps (faça o teste)`;
+            document.getElementById('baseline-summary-text').textContent = testInfo;
+        }
+
+        function populateProfileInputs() {
+            document.getElementById('input-age').value = appState.profile.age;
+            document.getElementById('input-weight').value = appState.profile.weight;
+            document.getElementById('input-height').value = appState.profile.height;
+            document.getElementById('input-goal').value = appState.profile.goal;
+
+            document.getElementById('profile-last-test').textContent = appState.calibration.tested
+                ? `${appState.calibration.maxReps} sit ups seguidos (em ${appState.calibration.lastTestDate})`
+                : `Não realizado (Base padrão: ${appState.calibration.maxReps} reps)`;
+
+            renderWeekdaySelector();
+            renderScheduleEvaluation();
+            updateNotifUI();
+            updateDriveSyncUI();
+        }
+
+        function saveUserProfile() {
+            const age = parseInt(document.getElementById('input-age').value, 10) || 35;
+            const weight = parseFloat(document.getElementById('input-weight').value) || 90;
+            const height = parseInt(document.getElementById('input-height').value, 10) || 168;
+            const goal = document.getElementById('input-goal').value;
+
+            appState.profile = { age, weight, height, goal };
+            saveState();
+            renderStatsAndHistory();
+            showToast('Dados físicos salvos com sucesso!');
+        }
+
+        // ==================== WEEKLY SCHEDULE & AI EVALUATION ====================
+        const WEEKDAY_NAMES = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+
+        function renderWeekdaySelector() {
+            const container = document.getElementById('weekday-selector');
+            if (!container) return;
+            const selectedDays = appState.schedule.days || [];
+
+            container.innerHTML = WEEKDAY_NAMES.map((name, idx) => {
+                const isSelected = selectedDays.includes(idx);
+                return `
+                    <button type="button" onclick="toggleTrainingDay(${idx})"
+                        class="py-2.5 rounded-xl text-xs font-extrabold transition flex flex-col items-center justify-center border ${
+                            isSelected
+                                ? 'bg-blue-500 text-white border-blue-500 shadow-sm'
+                                : 'theme-subtle text-sub border-theme hover:border-blue-500/40'
+                        }">
+                        <span>${name}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function toggleTrainingDay(dayIndex) {
+            const days = [...(appState.schedule.days || [])];
+            const pos = days.indexOf(dayIndex);
+            if (pos > -1) {
+                days.splice(pos, 1);
+            } else {
+                days.push(dayIndex);
+                days.sort((a, b) => a - b);
+            }
+            appState.schedule.days = days;
+            saveState();
+            renderWeekdaySelector();
+            vibrateDevice(20);
+
+            clearTimeout(scheduleEvalTimeout);
+            scheduleEvalTimeout = setTimeout(() => {
+                evaluateScheduleWithAI();
+            }, 650);
+        }
+
+        function renderScheduleEvaluation(isLoading = false) {
+            const spinner = document.getElementById('schedule-ai-spinner');
+            const textEl = document.getElementById('schedule-ai-text');
+            const badgeEl = document.getElementById('schedule-ai-badge');
+            const iconWrap = document.getElementById('schedule-ai-icon-wrap');
+
+            if (!textEl) return;
+
+            if (isLoading) {
+                spinner.classList.remove('hidden');
+                badgeEl.textContent = 'Analisando frequência...';
+                return;
+            }
+
+            spinner.classList.add('hidden');
+            const evalData = appState.schedule.aiEvaluation || buildFallbackScheduleEvaluation(appState.schedule.days);
+            textEl.textContent = evalData.message;
+
+            if (evalData.status === 'warning') {
+                badgeEl.textContent = 'Alerta de Recuperação IA';
+                badgeEl.className = 'text-[10px] font-extrabold uppercase tracking-wider text-amber-500';
+                iconWrap.className = 'w-6 h-6 rounded-lg bg-amber-500/15 text-amber-500 flex items-center justify-center shrink-0 mt-0.5';
+            } else if (evalData.status === 'low') {
+                badgeEl.textContent = 'Sugestão de Frequência IA';
+                badgeEl.className = 'text-[10px] font-extrabold uppercase tracking-wider text-sky-500';
+                iconWrap.className = 'w-6 h-6 rounded-lg bg-sky-500/15 text-sky-500 flex items-center justify-center shrink-0 mt-0.5';
+            } else {
+                badgeEl.textContent = 'Frequência Ideal • IA';
+                badgeEl.className = 'text-[10px] font-extrabold uppercase tracking-wider text-blue-500';
+                iconWrap.className = 'w-6 h-6 rounded-lg bg-blue-500/15 text-blue-500 flex items-center justify-center shrink-0 mt-0.5';
+            }
+        }
+
+        function buildFallbackScheduleEvaluation(days) {
+            const count = days.length;
+            if (count === 0) {
+                return {
+                    status: 'low',
+                    message: 'Nenhum dia selecionado. Escolha pelo menos 2 a 3 dias espaçados na semana para ativar os lembretes e fortalecer o core.'
+                };
+            }
+            if (count === 1) {
+                return {
+                    status: 'low',
+                    message: `Apenas 1 dia por semana (${WEEKDAY_NAMES[days[0]]}) mantém o estímulo, mas treinar 3x na semana acelera a resistência abdominal.`
+                };
+            }
+
+            let consecutivePairs = 0;
+            for (let i = 0; i < days.length; i++) {
+                const next = days[(i + 1) % days.length];
+                const diff = (next - days[i] + 7) % 7;
+                if (diff === 1) consecutivePairs++;
+            }
+
+            if (count >= 6) {
+                return {
+                    status: 'warning',
+                    message: `Treinar sit ups ${count} dias seguidos na semana pode fadigar flexores do quadril e lombar. Tire pelo menos 2 dias de descanso.`
+                };
+            }
+            if (count === 5 && consecutivePairs >= 3) {
+                return {
+                    status: 'warning',
+                    message: `Você marcou ${count} dias seguidos. Intercalar dias de descanso de 48h melhora a recuperação do reto abdominal e evita sobrecarga lombar.`
+                };
+            }
+            return {
+                status: 'optimal',
+                message: `Excelente frequência (${count}x/semana)! O intervalo entre os treinos garante recuperação ideal do core e evolução constante nos sit ups.`
+            };
+        }
+
+        async function evaluateScheduleWithAI() {
+            const days = appState.schedule.days || [];
+            if (days.length === 0) {
+                appState.schedule.aiEvaluation = buildFallbackScheduleEvaluation(days);
+                saveState();
+                renderScheduleEvaluation(false);
+                return;
+            }
+
+            renderScheduleEvaluation(true);
+            const selectedNames = days.map(d => WEEKDAY_NAMES[d]).join(', ');
+            const prompt = `
+                Você é um fisiologista e treinador especialista em calistenia e fortalecimento do core (abdominais / sit ups).
+                O usuário selecionou os seguintes dias da semana para treinar sit ups (abdominais): ${selectedNames} (${days.length} dias por semana).
+                Perfil: ${appState.profile.age} anos, ${appState.profile.weight} kg, capacidade máxima de ${appState.calibration.maxReps} repetições seguidas.
+                Avalie a frequência semanal e o espaçamento (descanso muscular para reto abdominal, flexores do quadril e região lombar) entre esses dias.
+                Responda APENAS com um JSON válido no formato:
+                {"status": "optimal" | "warning" | "low", "message": "frase direta, personalizada e acolhedora em português com no máximo 220 caracteres"}
+            `;
+
+            const aiResult = await callGeminiJSON(prompt);
+            if (aiResult && aiResult.message && ['optimal', 'warning', 'low'].includes(aiResult.status)) {
+                appState.schedule.aiEvaluation = {
+                    status: aiResult.status,
+                    message: aiResult.message
+                };
+            } else {
+                appState.schedule.aiEvaluation = buildFallbackScheduleEvaluation(days);
+            }
+            saveState();
+            renderScheduleEvaluation(false);
+        }
+
+        // ==================== SMART NOTIFICATIONS & STREAK ====================
+        function updateNotifUI() {
+            const btn = document.getElementById('btn-toggle-notif');
+            const statusText = document.getElementById('notif-status-text');
+            if (!btn || !statusText) return;
+
+            if (appState.schedule.notificationsEnabled) {
+                btn.textContent = 'Ativado';
+                btn.className = 'px-3 py-2 rounded-xl bg-blue-500 text-white text-xs font-extrabold transition';
+                statusText.textContent = `Ativo nos dias marcados (${appState.schedule.times.join(' • ')})`;
+            } else {
+                btn.textContent = 'Ativar';
+                btn.className = 'px-3 py-2 rounded-xl bg-blue-500/15 text-blue-500 border border-blue-500/30 text-xs font-bold transition';
+                statusText.textContent = '06:30 • 17:30 • 20:00 (se ainda não treinou)';
+            }
+        }
+
+        async function toggleNotifications() {
+            if (!('Notification' in window)) {
+                showToast('Seu navegador não suporta notificações.');
+                return;
+            }
+
+            if (appState.schedule.notificationsEnabled) {
+                appState.schedule.notificationsEnabled = false;
+                saveState();
+                updateNotifUI();
+                showToast('Lembretes desativados.');
+                return;
+            }
+
+            let permission = Notification.permission;
+            if (permission !== 'granted') {
+                permission = await Notification.requestPermission();
+            }
+
+            if (permission === 'granted') {
+                appState.schedule.notificationsEnabled = true;
+                saveState();
+                updateNotifUI();
+                startReminderScheduler();
+                showToast('Lembretes inteligentes ativados!');
+            } else {
+                showToast('Permissão de notificação negada no navegador.');
+            }
+        }
+
+        async function testNotification() {
+            if (!('Notification' in window)) {
+                showToast('Notificações não suportadas neste navegador.');
+                return;
+            }
+            let permission = Notification.permission;
+            if (permission !== 'granted') {
+                permission = await Notification.requestPermission();
+            }
+            if (permission === 'granted') {
+                new Notification('AI Sit Ups 💪', {
+                    body: 'Hora de bater sua meta de abdominais hoje e manter sua streak ativa!'
+                });
+                showToast('Notificação de teste enviada!');
+            } else {
+                showToast('Libere as notificações nas configurações do navegador.');
+            }
+        }
+
+        function startReminderScheduler() {
+            if (reminderCheckInterval) clearInterval(reminderCheckInterval);
+            reminderCheckInterval = setInterval(checkAndSendSmartReminder, 60000);
+            checkAndSendSmartReminder();
+        }
+
+        function checkAndSendSmartReminder() {
+            if (!appState.schedule.notificationsEnabled || !('Notification' in window) || Notification.permission !== 'granted') {
+                return;
+            }
+            const now = new Date();
+            const dayOfWeek = now.getDay();
+            if (!(appState.schedule.days || []).includes(dayOfWeek)) return;
+
+            const todayStr = now.toISOString().split('T')[0];
+            const alreadyTrainedToday = appState.history.some(h => h.isoDate === todayStr);
+            if (alreadyTrainedToday) return;
+
+            const hh = String(now.getHours()).padStart(2, '0');
+            const mm = String(now.getMinutes()).padStart(2, '0');
+            const currentSlot = `${hh}:${mm}`;
+
+            if (appState.schedule.times.includes(currentSlot)) {
+                const slotKey = `${todayStr}_${currentSlot}`;
+                if (!appState.schedule.lastNotifiedSlot[slotKey]) {
+                    appState.schedule.lastNotifiedSlot[slotKey] = true;
+                    saveState();
+                    new Notification('AI Sit Ups • Dia de Treino!', {
+                        body: `Sessão #${appState.currentPlan.sessionNumber} aguardando você. Faça seus sit ups e mantenha sua sequência!`
+                    });
+                }
+            }
+        }
+
+        // ==================== CALIBRATION TEST LOGIC ====================
+        function openTestModal() {
+            testRepsCount = 0;
+            document.getElementById('test-rep-count').textContent = '0';
+            document.getElementById('modal-test').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeTestModal() {
+            document.getElementById('modal-test').classList.add('hidden');
+        }
+
+        function incrementTestRep() {
+            testRepsCount++;
+            document.getElementById('test-rep-count').textContent = testRepsCount;
+            playBeep(720, 0.08);
+            vibrateDevice(25);
+        }
+
+        function decrementTestRep() {
+            if (testRepsCount > 0) {
+                testRepsCount--;
+                document.getElementById('test-rep-count').textContent = testRepsCount;
+                vibrateDevice(15);
+            }
+        }
+
+        async function finishCalibrationTest() {
+            if (testRepsCount < 1) {
+                showToast('Registre pelo menos 1 repetição no teste.');
+                return;
+            }
+
+            const today = new Date().toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+            appState.calibration = {
+                tested: true,
+                maxReps: testRepsCount,
+                lastTestDate: today
+            };
+
+            closeTestModal();
+            showLoading('Calibrando seu Plano com IA...', `Analisando sua marca de ${testRepsCount} sit ups máximos.`);
+
+            const aiPlan = await generateAIPlan({
+                trigger: 'calibration_test',
+                maxReps: testRepsCount
+            });
+
+            appState.currentPlan = {
+                sessionNumber: appState.history.length + 1,
+                sets: aiPlan.sets,
+                restSeconds: aiPlan.restSeconds,
+                rationale: aiPlan.rationale
+            };
+
+            saveState();
+            hideLoading();
+            renderAll();
+            playBeep(880, 0.15, 'triangle', 2);
+            showToast('Plano calibrado com sucesso!');
+        }
+
+        // ==================== ACTIVE WORKOUT EXECUTION ====================
+        function startActiveWorkout() {
+            const plan = appState.currentPlan;
+            if (!plan.sets || plan.sets.length === 0) return;
+
+            activeSession = {
+                inProgress: true,
+                isResting: false,
+                setLocked: false,
+                startTime: Date.now(),
+                currentSetIndex: 0,
+                currentReps: 0,
+                completedSets: [],
+                restRemaining: plan.restSeconds,
+                restTotal: plan.restSeconds,
+                restInterval: null
+            };
+
+            document.getElementById('workout-overview').classList.add('hidden');
+            document.getElementById('workout-active').classList.remove('hidden');
+
+            renderActiveSetUI();
+            playBeep(600, 0.12, 'sine', 2);
+            vibrateDevice([40, 60, 40]);
+        }
+
+        function renderActiveSetUI() {
+            const plan = appState.currentPlan;
+            const idx = activeSession.currentSetIndex;
+            const target = plan.sets[idx];
+
+            activeSession.isResting = false;
+            activeSession.setLocked = false;
+
+            document.getElementById('state-counting').classList.remove('hidden');
+            document.getElementById('state-resting').classList.add('hidden');
+
+            document.getElementById('active-set-label').textContent = `Série ${idx + 1} de ${plan.sets.length}`;
+            document.getElementById('active-set-target').textContent = `${target} repetições`;
+            document.getElementById('current-rep-count').textContent = activeSession.currentReps;
+            document.getElementById('current-rep-target-inline').textContent = `/${target}`;
+            document.getElementById('btn-target-hint').textContent = target;
+
+            const circleBtn = document.getElementById('btn-rep-circle');
+            circleBtn.disabled = false;
+            circleBtn.classList.remove('opacity-75', 'border-blue-500');
+            circleBtn.classList.add('border-blue-500/50');
+            document.getElementById('rep-circle-sublabel').textContent = '+1 Sit Up';
+            document.getElementById('counting-instruction').textContent = 'Toque no círculo a cada abdominal concluído';
+
+            const dotsContainer = document.getElementById('active-sets-dots');
+            dotsContainer.innerHTML = plan.sets.map((_, i) => {
+                let colorClass = 'bg-slate-300 dark:bg-slate-800';
+                if (i < idx) colorClass = 'bg-blue-500';
+                else if (i === idx) colorClass = 'bg-blue-400 animate-pulse';
+                return `<div class="h-1.5 flex-1 rounded-full ${colorClass} transition-all"></div>`;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        function incrementRep() {
+            if (!activeSession.inProgress || activeSession.isResting || activeSession.setLocked) return;
+
+            const target = appState.currentPlan.sets[activeSession.currentSetIndex];
+            if (activeSession.currentReps >= target) return;
+
+            activeSession.currentReps++;
+            document.getElementById('current-rep-count').textContent = activeSession.currentReps;
+
+            if (activeSession.currentReps === target) {
+                activeSession.setLocked = true;
+                const circleBtn = document.getElementById('btn-rep-circle');
+                circleBtn.disabled = true;
+                circleBtn.classList.remove('border-blue-500/50');
+                circleBtn.classList.add('border-blue-500');
+                document.getElementById('rep-circle-sublabel').textContent = 'Meta Batida!';
+                document.getElementById('counting-instruction').textContent = 'Iniciando descanso...';
+
+                playBeep(880, 0.16, 'triangle', 2);
+                vibrateDevice([60, 50, 80]);
+
+                setTimeout(() => {
+                    if (activeSession.inProgress && !activeSession.isResting) {
+                        completeCurrentSet(true);
+                    }
+                }, 420);
+            } else {
+                playBeep(640, 0.07);
+                vibrateDevice(25);
+            }
+        }
+
+        function decrementRep() {
+            if (!activeSession.inProgress || activeSession.isResting || activeSession.setLocked) return;
+            if (activeSession.currentReps > 0) {
+                activeSession.currentReps--;
+                document.getElementById('current-rep-count').textContent = activeSession.currentReps;
+                vibrateDevice(15);
+            }
+        }
+
+        function fillTargetReps() {
+            if (!activeSession.inProgress || activeSession.isResting || activeSession.setLocked) return;
+            const target = appState.currentPlan.sets[activeSession.currentSetIndex];
+            activeSession.currentReps = target;
+            activeSession.setLocked = true;
+            document.getElementById('current-rep-count').textContent = target;
+            document.getElementById('rep-circle-sublabel').textContent = 'Meta Batida!';
+
+            playBeep(880, 0.16, 'triangle', 2);
+            vibrateDevice([60, 50, 80]);
+
+            setTimeout(() => {
+                if (activeSession.inProgress && !activeSession.isResting) {
+                    completeCurrentSet(true);
+                }
+            }, 350);
+        }
+
+        function completeCurrentSet(autoTriggered = false) {
+            if (!activeSession.inProgress || activeSession.isResting) return;
+
+            const plan = appState.currentPlan;
+            const target = plan.sets[activeSession.currentSetIndex];
+
+            activeSession.completedSets.push({
+                target: target,
+                done: activeSession.currentReps
+            });
+
+            if (activeSession.currentSetIndex + 1 >= plan.sets.length) {
+                finishWorkoutAndOpenFeedback();
+                return;
+            }
+
+            if (!autoTriggered) {
+                playBeep(520, 0.14);
+                vibrateDevice(40);
+            }
+            startRestTimer();
+        }
+
+        function startRestTimer() {
+            const plan = appState.currentPlan;
+            activeSession.isResting = true;
+            activeSession.setLocked = false;
+            activeSession.restTotal = plan.restSeconds;
+            activeSession.restRemaining = plan.restSeconds;
+
+            document.getElementById('state-counting').classList.add('hidden');
+            document.getElementById('state-resting').classList.remove('hidden');
+
+            const nextIdx = activeSession.currentSetIndex + 1;
+            const nextTarget = plan.sets[nextIdx];
+            document.getElementById('next-set-preview-text').textContent =
+                `Próxima: Série ${nextIdx + 1} de ${plan.sets.length} • Meta de ${nextTarget} sit ups`;
+
+            updateRestVisuals();
+
+            clearInterval(activeSession.restInterval);
+            activeSession.restInterval = setInterval(() => {
+                activeSession.restRemaining--;
+                updateRestVisuals();
+
+                if (activeSession.restRemaining <= 3 && activeSession.restRemaining > 0) {
+                    playBeep(520, 0.08);
+                    vibrateDevice(20);
+                }
+
+                if (activeSession.restRemaining <= 0) {
+                    clearInterval(activeSession.restInterval);
+                    playBeep(920, 0.18, 'triangle', 3);
+                    vibrateDevice([100, 60, 100]);
+                    advanceToNextSet();
+                }
+            }, 1000);
+        }
+
+        function updateRestVisuals() {
+            const sec = Math.max(0, activeSession.restRemaining);
+            document.getElementById('rest-seconds-display').textContent = sec;
+
+            const circumference = 326.72;
+            const ratio = activeSession.restTotal > 0 ? sec / activeSession.restTotal : 0;
+            const offset = circumference * (1 - ratio);
+            document.getElementById('rest-progress-circle').style.strokeDashoffset = offset;
+        }
+
+        function addRestTime(extraSeconds) {
+            activeSession.restRemaining += extraSeconds;
+            activeSession.restTotal += extraSeconds;
+            updateRestVisuals();
+            showToast(`+${extraSeconds}s de descanso adicionados`);
+        }
+
+        function skipRest() {
+            clearInterval(activeSession.restInterval);
+            playBeep(700, 0.1);
+            vibrateDevice(30);
+            advanceToNextSet();
+        }
+
+        function advanceToNextSet() {
+            activeSession.isResting = false;
+            activeSession.currentSetIndex++;
+            activeSession.currentReps = 0;
+            renderActiveSetUI();
+        }
+
+        function handleEarlyFinishRequest() {
+            clearInterval(activeSession.restInterval);
+
+            if (!activeSession.isResting && activeSession.currentReps > 0) {
+                const target = appState.currentPlan.sets[activeSession.currentSetIndex];
+                activeSession.completedSets.push({
+                    target: target,
+                    done: activeSession.currentReps
+                });
+                activeSession.currentReps = 0;
+            }
+
+            if (activeSession.completedSets.length > 0) {
+                openConfirmDialog(
+                    'Encerrar e Registrar Treino?',
+                    `Você já concluiu ${activeSession.completedSets.length} série(s). Deseja salvar este progresso e avaliar o treino agora?`,
+                    () => {
+                        finishWorkoutAndOpenFeedback();
+                    },
+                    'Encerrar e Avaliar',
+                    'bg-blue-500 hover:bg-blue-400 text-white'
+                );
+            } else {
+                openConfirmDialog(
+                    'Cancelar Treino?',
+                    'Nenhuma série foi registrada ainda. Deseja sair deste treino?',
+                    () => {
+                        resetActiveWorkoutUI();
+                        showToast('Treino cancelado.');
+                    },
+                    'Sair do Treino',
+                    'bg-rose-500 hover:bg-rose-600 text-white'
+                );
+            }
+        }
+
+        function resetActiveWorkoutUI() {
+            clearInterval(activeSession.restInterval);
+            activeSession.inProgress = false;
+            activeSession.isResting = false;
+            activeSession.setLocked = false;
+            document.getElementById('workout-active').classList.add('hidden');
+            document.getElementById('workout-overview').classList.remove('hidden');
+        }
+
+        // ==================== POST-WORKOUT FEEDBACK & AI ADAPTATION ====================
+        function finishWorkoutAndOpenFeedback() {
+            clearInterval(activeSession.restInterval);
+            activeSession.inProgress = false;
+            activeSession.isResting = false;
+
+            const totalDone = activeSession.completedSets.reduce((sum, s) => sum + s.done, 0);
+            const totalTarget = appState.currentPlan.sets.reduce((sum, r) => sum + r, 0);
+
+            document.getElementById('feedback-summary-line').textContent =
+                `Você completou ${totalDone} de ${totalTarget} sit ups (${activeSession.completedSets.length} séries registradas).`;
+
+            const didFail = totalDone < totalTarget;
+            selectedRPE = didFail ? 'falhei' : 'ideal';
+            document.querySelectorAll('.rpe-btn').forEach(btn => {
+                btn.classList.remove('border-2', 'border-blue-500');
+            });
+            const defaultBtnIndex = didFail ? 3 : 1;
+            const targetBtn = document.querySelectorAll('.rpe-btn')[defaultBtnIndex];
+            if (targetBtn) targetBtn.classList.add('border-2', 'border-blue-500');
+
+            document.getElementById('feedback-notes').value = '';
+            document.getElementById('modal-feedback').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function selectRPE(rpeKey, btnEl) {
+            selectedRPE = rpeKey;
+            document.querySelectorAll('.rpe-btn').forEach(btn => {
+                btn.classList.remove('border-2', 'border-blue-500');
+            });
+            btnEl.classList.add('border-2', 'border-blue-500');
+            vibrateDevice(20);
+        }
+
+        async function submitWorkoutFeedback() {
+            const notes = document.getElementById('feedback-notes').value.trim();
+            const totalDone = activeSession.completedSets.reduce((sum, s) => sum + s.done, 0);
+            const totalTarget = appState.currentPlan.sets.reduce((sum, r) => sum + r, 0);
+            const durationSec = Math.max(30, Math.round((Date.now() - activeSession.startTime) / 1000));
+            const maxInSession = Math.max(0, ...activeSession.completedSets.map(s => s.done));
+            const caloriesBurned = estimateCaloriesForReps(totalDone, appState.profile.weight);
+
+            const sessionRecord = {
+                id: Date.now(),
+                date: new Date().toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' }),
+                isoDate: new Date().toISOString().split('T')[0],
+                sessionNumber: appState.currentPlan.sessionNumber,
+                setsDone: activeSession.completedSets.map(s => s.done),
+                totalDone,
+                totalTarget,
+                calories: caloriesBurned,
+                durationSec,
+                rpe: selectedRPE,
+                notes
+            };
+
+            appState.history.unshift(sessionRecord);
+            if (maxInSession > appState.calibration.maxReps) {
+                appState.calibration.maxReps = maxInSession;
+            }
+
+            document.getElementById('modal-feedback').classList.add('hidden');
+            resetActiveWorkoutUI();
+
+            showLoading(
+                'IA Adaptando Próximo Treino...',
+                'Analisando sua resistência abdominal, ritmo e observações para ajustar séries e descanso.'
+            );
+
+            const nextPlan = await generateAIPlan({
+                trigger: 'workout_feedback',
+                lastSession: sessionRecord
+            });
+
+            appState.currentPlan = {
+                sessionNumber: appState.currentPlan.sessionNumber + 1,
+                sets: nextPlan.sets,
+                restSeconds: nextPlan.restSeconds,
+                rationale: nextPlan.rationale
+            };
+
+            saveState();
+            hideLoading();
+            renderAll();
+            showToast('Próximo treino de sit ups atualizado pela IA!');
+        }
+
+        // ==================== GEMINI AI INTEGRATION + SMART FALLBACK ====================
+        async function callGeminiJSON(promptText) {
+            if (!apiKey) return null;
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+            const payload = {
+                contents: [{ parts: [{ text: promptText }] }],
+                generationConfig: {
+                    responseMimeType: "application/json",
+                    temperature: 0.35
+                }
+            };
+
+            const delays = [800, 1600, 3200];
+            for (let attempt = 0; attempt <= delays.length; attempt++) {
+                try {
+                    const response = await fetch(url, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                    const data = await response.json();
+                    const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
+                    if (!text) throw new Error('Empty response');
+                    return JSON.parse(text);
+                } catch (err) {
+                    if (attempt === delays.length) return null;
+                    await new Promise(r => setTimeout(r, delays[attempt]));
+                }
+            }
+            return null;
+        }
+
+        async function generateAIPlan(context) {
+            const p = appState.profile;
+            const cal = appState.calibration;
+            const prevPlan = appState.currentPlan;
+            const recentHistory = appState.history.slice(0, 4);
+
+            const prompt = `
+                Você é um treinador especialista em calistenia, fortalecimento do core (abdominais / sit ups) e fisiologia do exercício.
+                Crie o próximo treino de sit ups / abdominais (4 séries) personalizado em JSON puro.
+
+                DADOS DO ALUNO:
+                - Idade: ${p.age} anos | Peso Corporal: ${p.weight} kg | Altura: ${p.height} cm | Objetivo: ${p.goal}
+                - Capacidade Máxima no Teste Abdominal: ${cal.maxReps} repetições seguidas
+                - Plano Anterior: séries [${prevPlan.sets.join(', ')}], descanso ${prevPlan.restSeconds}s
+
+                CONTEXTO ATUAL:
+                ${JSON.stringify(context)}
+
+                HISTÓRICO RECENTE:
+                ${JSON.stringify(recentHistory)}
+
+                REGRAS OBRIGATÓRIAS PARA SIT UPS (ABDOMINAIS):
+                1. Retorne EXATAMENTE 4 números inteiros positivos no array "sets" (mínimo 4 por série).
+                2. "restSeconds" deve ser inteiro entre 30 e 90 segundos (músculos abdominais recuperam mais rápido que grandes grupos musculares).
+                3. Se for "calibration_test": a primeira série deve ser ~70% a 75% de maxReps (mínimo 5), decrescendo levemente nas seguintes.
+                4. Se o feedback foi "muito_facil": aumente o volume total em ~12% a 18% ou reduza 5s do descanso.
+                5. Se foi "ideal": aumente suavemente 2 a 4 repetições no volume total.
+                6. Se foi "dificil": mantenha o volume ou aumente 10s no descanso.
+                7. Se foi "falhei": reduza o volume em ~10% a 15% e aumente o descanso para consolidar a resistência abdominal.
+                8. ATENÇÃO ESPECIAL ÀS OBSERVAÇÕES ("notes"): Se o aluno relatar dor/desconforto na lombar ou pescoço, cansaço extremo, gripe ou sono ruim, reduza o volume em 20% a 25% para recuperação ativa e mencione cuidados posturais na justificativa.
+                9. "rationale" deve ser uma explicação curta, motivadora e clara em português sobre sit ups/abdominais (máximo 200 caracteres).
+
+                FORMATO DE SAÍDA JSON:
+                {
+                  "sets": [16, 15, 14, 14],
+                  "restSeconds": 45,
+                  "rationale": "Explicação objetiva do ajuste."
+                }
+            `;
+
+            const aiResult = await callGeminiJSON(prompt);
+
+            if (
+                aiResult &&
+                Array.isArray(aiResult.sets) &&
+                aiResult.sets.length >= 3 &&
+                typeof aiResult.restSeconds === 'number' &&
+                typeof aiResult.rationale === 'string'
+            ) {
+                return {
+                    sets: aiResult.sets.slice(0, 5).map(n => Math.max(4, Math.round(Number(n) || 10))),
+                    restSeconds: Math.min(120, Math.max(25, Math.round(aiResult.restSeconds))),
+                    rationale: aiResult.rationale
+                };
+            }
+
+            return buildFallbackPlan(context);
+        }
+
+        function buildFallbackPlan(context) {
+            const max = appState.calibration.maxReps || 20;
+            const prev = appState.currentPlan;
+
+            if (context.trigger === 'calibration_test') {
+                const s1 = Math.max(5, Math.round(max * 0.75));
+                const s2 = Math.max(5, Math.round(max * 0.68));
+                const s3 = Math.max(4, Math.round(max * 0.60));
+                const s4 = Math.max(4, Math.round(max * 0.60));
+                return {
+                    sets: [s1, s2, s3, s4],
+                    restSeconds: max <= 15 ? 50 : 45,
+                    rationale: `Séries calibradas entre 60% e 75% do seu máximo (${max} sit ups) para ganho progressivo de resistência abdominal.`
+                };
+            }
+
+            const rpe = context.lastSession?.rpe || 'ideal';
+            const notesLower = (context.lastSession?.notes || '').toLowerCase();
+            let sets = [...prev.sets];
+            let rest = prev.restSeconds;
+            let rationale = '';
+
+            const hasFatigueOrPainNote = /lombar|pescoc|pescoç|grip|doent|cansad|fadig|dor|sono|mal|febre|fraco/.test(notesLower);
+
+            if (hasFatigueOrPainNote) {
+                sets = sets.map(r => Math.max(4, Math.floor(r * 0.8)));
+                rest = Math.min(90, rest + 15);
+                rationale = 'Volume reduzido em 20% com descanso maior para proteger a lombar/pescoço e respeitar a recuperação relatada.';
+            } else if (rpe === 'muito_facil') {
+                sets = sets.map((r, i) => r + (i < 3 ? 2 : 1));
+                rest = Math.max(30, rest - 5);
+                rationale = 'Como o treino abdominal foi muito fácil, aumentamos as repetições e reduzimos o descanso para intensificar o estímulo.';
+            } else if (rpe === 'ideal') {
+                const targetIdx = prev.sessionNumber % sets.length;
+                sets[targetIdx] += 1;
+                sets[(targetIdx + 1) % sets.length] += 1;
+                rationale = 'Progressão linear aplicada (+2 sit ups no total) mantendo o descanso ideal para fortalecer o core.';
+            } else if (rpe === 'dificil') {
+                rest = Math.min(90, rest + 10);
+                rationale = 'Mantivemos a meta de abdominais e adicionamos +10s de descanso para recuperar melhor o reto abdominal entre séries.';
+            } else {
+                sets = sets.map(r => Math.max(4, r - 1));
+                rest = Math.min(90, rest + 15);
+                rationale = 'Ajustamos levemente o volume para baixo e ampliamos o descanso para você executar cada sit up com controle.';
+            }
+
+            return { sets, restSeconds: rest, rationale };
+        }
+
+        // ==================== CALORIES, TONNAGE & STREAK CALCULATIONS ====================
+        function estimateCaloriesForReps(reps, weightKg) {
+            const w = weightKg || 90;
+            // Sit-ups burn ~0.35 kcal per rep for an 80kg athlete
+            const kcalPerRep = 0.35 * (w / 80);
+            return Math.max(1, Math.round(reps * kcalPerRep));
+        }
+
+        function calculateWeeklyStreak() {
+            if (!appState.history.length) return 0;
+            const uniqueDates = [...new Set(appState.history.map(h => h.isoDate))].sort().reverse();
+            let streak = 1;
+            for (let i = 0; i < uniqueDates.length - 1; i++) {
+                const d1 = new Date(uniqueDates[i] + 'T12:00:00');
+                const d2 = new Date(uniqueDates[i + 1] + 'T12:00:00');
+                const diffDays = Math.round((d1 - d2) / (1000 * 60 * 60 * 24));
+                if (diffDays <= 5) {
+                    streak++;
+                } else {
+                    break;
+                }
+            }
+            return streak;
+        }
+
+        // ==================== STATISTICS & HISTORY RENDERING ====================
+        function renderStatsAndHistory() {
+            const history = appState.history;
+            const totalReps = history.reduce((sum, h) => sum + h.totalDone, 0);
+            const allSets = history.flatMap(h => h.setsDone);
+            const maxSet = Math.max(appState.calibration.maxReps || 0, ...allSets, 0);
+            const count = history.length;
+            const avgReps = count > 0 ? Math.round(totalReps / count) : 0;
+
+            const weight = appState.profile.weight || 90;
+            const totalCalories = history.reduce((sum, h) => sum + (h.calories || estimateCaloriesForReps(h.totalDone, weight)), 0);
+            const lastCalories = count > 0 ? (history[0].calories || estimateCaloriesForReps(history[0].totalDone, weight)) : 0;
+
+            // In sit-ups, the athlete elevates ~45% of body mass (head, arms & upper torso)
+            const totalTonnageKg = Math.round(totalReps * weight * 0.45);
+            const tonnageDisplay = totalTonnageKg >= 1000
+                ? `${(totalTonnageKg / 1000).toFixed(2).replace('.', ',')} t`
+                : `${totalTonnageKg} kg`;
+
+            const streak = calculateWeeklyStreak();
+
+            document.getElementById('stat-total-reps').textContent = totalReps;
+            document.getElementById('stat-max-set').textContent = maxSet;
+            document.getElementById('stat-workouts-count').textContent = count;
+            document.getElementById('stat-avg-reps').textContent = avgReps;
+            document.getElementById('stat-calories').textContent = `${lastCalories} / ${totalCalories} kcal`;
+            document.getElementById('stat-tonnage').textContent = tonnageDisplay;
+            document.getElementById('stat-streak-label').textContent = `Streak: ${streak} ${streak === 1 ? 'sessão ativa' : 'sessões seguidas'}`;
+
+            renderEvolutionChart(history);
+            renderHistoryList(history);
+        }
+
+        function renderEvolutionChart(history) {
+            const container = document.getElementById('chart-container');
+            if (history.length < 2) {
+                container.innerHTML = `
+                    <div class="text-center px-4">
+                        <p class="text-xs text-muted-theme">Complete pelo menos 2 treinos para visualizar seu gráfico de evolução.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const recent = [...history].slice(0, 8).reverse();
+            const values = recent.map(h => h.totalDone);
+            const maxVal = Math.max(...values, 15);
+            const minVal = Math.min(...values, 0);
+            const range = Math.max(maxVal - minVal, 5);
+
+            const width = 320;
+            const height = 130;
+            const padX = 24;
+            const padY = 22;
+
+            const points = values.map((v, idx) => {
+                const x = padX + (idx * (width - padX * 2)) / (values.length - 1);
+                const y = height - padY - ((v - minVal) / range) * (height - padY * 2);
+                return { x, y, val: v, label: `#${recent[idx].sessionNumber}` };
+            });
+
+            const polylinePoints = points.map(p => `${p.x},${p.y}`).join(' ');
+            const areaPoints = `${points[0].x},${height - padY} ${polylinePoints} ${points[points.length - 1].x},${height - padY}`;
+
+            const circlesAndLabels = points.map(p => `
+                <circle cx="${p.x}" cy="${p.y}" r="4.5" fill="#3B82F6" stroke="#0B0F19" stroke-width="2" />
+                <text x="${p.x}" y="${p.y - 9}" text-anchor="middle" fill="#3B82F6" font-size="10" font-weight="800">${p.val}</text>
+                <text x="${p.x}" y="${height - 4}" text-anchor="middle" fill="#64748B" font-size="9" font-weight="600">${p.label}</text>
+            `).join('');
+
+            container.innerHTML = `
+                <svg viewBox="0 0 ${width} ${height}" class="w-full h-full overflow-visible">
+                    <defs>
+                        <linearGradient id="chartGradBlue" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#3B82F6" stop-opacity="0.32" />
+                            <stop offset="100%" stop-color="#3B82F6" stop-opacity="0.0" />
+                        </linearGradient>
+                    </defs>
+                    <polygon points="${areaPoints}" fill="url(#chartGradBlue)" />
+                    <polyline fill="none" stroke="#3B82F6" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" points="${polylinePoints}" />
+                    ${circlesAndLabels}
+                </svg>
+            `;
+        }
+
+        function renderHistoryList(history) {
+            const listEl = document.getElementById('history-list');
+            if (history.length === 0) {
+                listEl.innerHTML = `
+                    <div class="rounded-2xl theme-card p-6 text-center">
+                        <p class="text-xs text-muted-theme">Nenhum treino registrado ainda. Vá para a aba <strong>Treinar</strong> e comece sua primeira sessão de abdominais!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const rpeLabels = {
+                muito_facil: { text: 'Muito Fácil', badge: 'text-sky-500 bg-sky-500/15 border-sky-500/30' },
+                ideal: { text: 'Na Medida', badge: 'text-blue-500 bg-blue-500/15 border-blue-500/30' },
+                dificil: { text: 'Muito Difícil', badge: 'text-amber-500 bg-amber-500/15 border-amber-500/30' },
+                falhei: { text: 'Não Completei', badge: 'text-rose-500 bg-rose-500/15 border-rose-500/30' }
+            };
+
+            listEl.innerHTML = history.map(item => {
+                const rpe = rpeLabels[item.rpe] || rpeLabels.ideal;
+                const mins = Math.floor(item.durationSec / 60);
+                const secs = item.durationSec % 60;
+                const timeFormatted = `${mins}m ${secs < 10 ? '0' : ''}${secs}s`;
+                const kcal = item.calories || estimateCaloriesForReps(item.totalDone, appState.profile.weight);
+
+                return `
+                    <div class="rounded-2xl theme-card p-3.5 space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <span class="text-xs font-extrabold text-main">Treino #${item.sessionNumber}</span>
+                                <span class="text-[11px] text-muted-theme ml-2">${item.date} • ${timeFormatted} • ~${kcal} kcal</span>
+                            </div>
+                            <span class="text-[10px] font-bold px-2.5 py-1 rounded-lg border ${rpe.badge}">
+                                ${rpe.text}
+                            </span>
+                        </div>
+                        <div class="flex items-center justify-between pt-2 border-t border-theme">
+                            <div class="flex gap-1.5 flex-wrap">
+                                ${item.setsDone.map(r => `<span class="px-2 py-0.5 rounded-md theme-subtle text-xs font-bold text-sub">${r}</span>`).join('')}
+                            </div>
+                            <div class="text-right shrink-0 ml-2">
+                                <span class="text-sm font-black text-blue-500">${item.totalDone}</span>
+                                <span class="text-[11px] text-muted-theme">/${item.totalTarget} reps</span>
+                            </div>
+                        </div>
+                        ${item.notes ? `<p class="text-[11px] text-muted-theme italic">"${item.notes}"</p>` : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ==================== GOOGLE DRIVE SYNC (AUTOMATIC & SILENT) ====================
+        function updateDriveSyncUI() {
+            const badge = document.getElementById('drive-status-badge');
+            const dot = document.getElementById('drive-status-dot');
+            const label = document.getElementById('drive-status-label');
+            const connectBtn = document.getElementById('btn-drive-connect');
+            const lastSyncEl = document.getElementById('drive-last-sync-text');
+
+            if (!badge || !dot || !label || !connectBtn) return;
+
+            const isConnected = Boolean(googleAccessToken && Date.now() < googleTokenExpiresAt);
+
+            if (isConnected) {
+                badge.className = 'inline-flex items-center gap-1.5 text-[10px] font-bold px-2.5 py-1 rounded-full bg-blue-500/15 text-blue-500';
+                dot.className = 'w-1.5 h-1.5 rounded-full bg-blue-500 animate-pulse';
+                label.textContent = 'Conectado';
+                connectBtn.innerHTML = '<i data-lucide="check-circle" class="w-3.5 h-3.5"></i><span>Conta Ativa</span>';
+            } else {
+                badge.className = 'inline-flex items-center gap-1.5 text-[10px] font-bold px-2.5 py-1 rounded-full bg-slate-500/15 text-muted-theme';
+                dot.className = 'w-1.5 h-1.5 rounded-full bg-slate-400';
+                label.textContent = 'Desconectado';
+                connectBtn.innerHTML = '<i data-lucide="log-in" class="w-3.5 h-3.5"></i><span>Conectar Drive</span>';
+            }
+
+            if (lastSyncEl) {
+                if (appState.sync && appState.sync.lastSyncAt) {
+                    const dt = new Date(appState.sync.lastSyncAt);
+                    const formatted = dt.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }) + ' às ' + dt.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+                    lastSyncEl.textContent = `Última sincronização: ${formatted}`;
+                } else {
+                    lastSyncEl.textContent = 'Ainda não sincronizado';
+                }
+            }
+
+            lucide.createIcons();
+        }
+
+        function connectGoogleDrive(silent = false) {
+            const clientId = DEFAULT_DRIVE_CLIENT_ID;
+            appState.sync.driveClientId = clientId;
+            saveState(true);
+
+            if (!window.google || !google.accounts || !google.accounts.oauth2) {
+                if (!silent) showToast('Serviço Google Identity ainda carregando. Tente novamente em instantes.');
+                return;
+            }
+
+            try {
+                const tokenClient = google.accounts.oauth2.initTokenClient({
+                    client_id: clientId,
+                    scope: 'https://www.googleapis.com/auth/drive.appdata',
+                    callback: async (tokenResponse) => {
+                        if (tokenResponse && tokenResponse.access_token) {
+                            googleAccessToken = tokenResponse.access_token;
+                            googleTokenExpiresAt = Date.now() + ((tokenResponse.expires_in || 3500) * 1000);
+                            appState.sync.autoConnected = true;
+                            localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+                            updateDriveSyncUI();
+                            if (!silent) showToast('Google Drive conectado! Sincronizando...');
+                            await syncGoogleDriveNow(silent);
+                        } else if (!silent) {
+                            showToast('Não foi possível obter autorização do Google Drive.');
+                        }
+                    }
+                });
+                tokenClient.requestAccessToken({ prompt: silent ? 'none' : '' });
+            } catch (err) {
+                if (!silent) showToast('Erro ao iniciar autenticação Google.');
+            }
+        }
+
+        function startAutoDriveSync() {
+            if (autoSyncInterval) clearInterval(autoSyncInterval);
+
+            if (appState.sync && appState.sync.autoConnected) {
+                let attempts = 0;
+                const waitGsi = setInterval(() => {
+                    attempts++;
+                    if (window.google && google.accounts && google.accounts.oauth2) {
+                        clearInterval(waitGsi);
+                        connectGoogleDrive(true);
+                    } else if (attempts > 25) {
+                        clearInterval(waitGsi);
+                    }
+                }, 400);
+            }
+
+            autoSyncInterval = setInterval(() => {
+                if (!appState.sync || !appState.sync.autoConnected) return;
+                if (googleAccessToken && Date.now() < googleTokenExpiresAt - 60000) {
+                    syncGoogleDriveNow(true);
+                } else {
+                    connectGoogleDrive(true);
+                }
+            }, 180000);
+
+            document.addEventListener('visibilitychange', () => {
+                if (document.visibilityState === 'visible' && appState.sync?.autoConnected) {
+                    if (googleAccessToken && Date.now() < googleTokenExpiresAt - 60000) {
+                        syncGoogleDriveNow(true);
+                    } else {
+                        connectGoogleDrive(true);
+                    }
+                }
+            });
+
+            window.addEventListener('online', () => {
+                if (appState.sync?.autoConnected) {
+                    if (googleAccessToken && Date.now() < googleTokenExpiresAt - 60000) {
+                        syncGoogleDriveNow(true);
+                    } else {
+                        connectGoogleDrive(true);
+                    }
+                }
+            });
+        }
+
+        async function syncGoogleDriveNow(silent = false) {
+            if (isSyncingDrive) return;
+            if (!googleAccessToken || Date.now() >= googleTokenExpiresAt) {
+                if (!silent) {
+                    connectGoogleDrive(false);
+                } else if (appState.sync?.autoConnected) {
+                    connectGoogleDrive(true);
+                }
+                return;
+            }
+
+            isSyncingDrive = true;
+            const startIcon = document.getElementById('icon-drive-sync');
+            if (startIcon) startIcon.classList.add('animate-spin');
+
+            try {
+                if (!driveSyncFileId) {
+                    const searchUrl = `https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q=name='${DRIVE_SYNC_FILENAME}' and trashed=false&fields=files(id,name,modifiedTime)`;
+                    const searchRes = await fetch(searchUrl, {
+                        headers: { Authorization: `Bearer ${googleAccessToken}` }
+                    });
+                    if (searchRes.status === 401) {
+                        googleAccessToken = null;
+                        updateDriveSyncUI();
+                        if (!silent) showToast('Sessão do Drive expirada. Conecte novamente.');
+                        return;
+                    }
+                    const searchData = await searchRes.json();
+                    if (searchData.files && searchData.files.length > 0) {
+                        driveSyncFileId = searchData.files[0].id;
+                    }
+                }
+
+                if (driveSyncFileId) {
+                    const dlRes = await fetch(`https://www.googleapis.com/drive/v3/files/${driveSyncFileId}?alt=media`, {
+                        headers: { Authorization: `Bearer ${googleAccessToken}` }
+                    });
+                    if (dlRes.ok) {
+                        const cloudData = await dlRes.json();
+                        const cloudUpdated = typeof cloudData.updatedAt === 'number' ? cloudData.updatedAt : 0;
+                        const localUpdated = typeof appState.updatedAt === 'number' ? appState.updatedAt : 0;
+
+                        if (cloudUpdated > localUpdated && cloudData.profile && cloudData.currentPlan) {
+                            appState = {
+                                ...getDefaultState(),
+                                ...cloudData,
+                                sync: {
+                                    driveClientId: DEFAULT_DRIVE_CLIENT_ID,
+                                    lastSyncAt: Date.now(),
+                                    autoConnected: true
+                                }
+                            };
+                            localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+                            renderAll();
+                            updateDriveSyncUI();
+                            if (!silent) showToast('Dados atualizados a partir do Google Drive!');
+                            return;
+                        }
+                    }
+                }
+
+                const payloadToUpload = {
+                    ...appState,
+                    sync: {
+                        driveClientId: DEFAULT_DRIVE_CLIENT_ID,
+                        lastSyncAt: Date.now(),
+                        autoConnected: true
+                    }
+                };
+
+                if (driveSyncFileId) {
+                    const upRes = await fetch(`https://www.googleapis.com/upload/drive/v3/files/${driveSyncFileId}?uploadType=media`, {
+                        method: 'PATCH',
+                        headers: {
+                            Authorization: `Bearer ${googleAccessToken}`,
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify(payloadToUpload)
+                    });
+                    if (!upRes.ok) throw new Error('Falha ao atualizar arquivo no Drive');
+                } else {
+                    const metadata = {
+                        name: DRIVE_SYNC_FILENAME,
+                        parents: ['appDataFolder']
+                    };
+                    const boundary = 'situps_pro_sync_boundary_987654321';
+                    const multipartBody =
+                        `--${boundary}\r\n` +
+                        `Content-Type: application/json; charset=UTF-8\r\n\r\n` +
+                        `${JSON.stringify(metadata)}\r\n` +
+                        `--${boundary}\r\n` +
+                        `Content-Type: application/json\r\n\r\n` +
+                        `${JSON.stringify(payloadToUpload)}\r\n` +
+                        `--${boundary}--`;
+
+                    const createRes = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id', {
+                        method: 'POST',
+                        headers: {
+                            Authorization: `Bearer ${googleAccessToken}`,
+                            'Content-Type': `multipart/related; boundary=${boundary}`
+                        },
+                        body: multipartBody
+                    });
+                    if (!createRes.ok) throw new Error('Falha ao criar backup no Drive');
+                    const createdFile = await createRes.json();
+                    driveSyncFileId = createdFile.id;
+                }
+
+                appState.sync.lastSyncAt = Date.now();
+                appState.sync.autoConnected = true;
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+                updateDriveSyncUI();
+                if (!silent) showToast('Sincronizado com o Google Drive!');
+            } catch (err) {
+                if (!silent) showToast('Erro ao sincronizar com o Drive. Tente novamente.');
+            } finally {
+                isSyncingDrive = false;
+                document.querySelectorAll('#btn-drive-sync svg, #icon-drive-sync').forEach(el => {
+                    el.classList.remove('animate-spin');
+                });
+            }
+        }
+
+        // ==================== RESET APP ====================
+        function confirmResetApp() {
+            openConfirmDialog(
+                'Limpar Todos os Dados?',
+                'Isso apagará todo o seu histórico de sit ups, estatísticas e voltará ao plano inicial.',
+                () => {
+                    localStorage.removeItem(STORAGE_KEY);
+                    appState = getDefaultState();
+                    saveState();
+                    renderAll();
+                    switchTab('workout');
+                    showToast('Aplicativo reiniciado.');
+                },
+                'Limpar Tudo',
+                'bg-rose-500 hover:bg-rose-600 text-white'
+            );
+        }
+
+        // ==================== PWA MANIFEST & SERVICE WORKER ====================
+        function generateSitUpIconPNG(size) {
+            const canvas = document.createElement('canvas');
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext('2d');
+
+            const radius = size * 0.22;
+            ctx.fillStyle = '#3B82F6';
+            ctx.beginPath();
+            ctx.moveTo(radius, 0);
+            ctx.lineTo(size - radius, 0);
+            ctx.quadraticCurveTo(size, 0, size, radius);
+            ctx.lineTo(size, size - radius);
+            ctx.quadraticCurveTo(size, size, size - radius, size);
+            ctx.lineTo(radius, size);
+            ctx.quadraticCurveTo(0, size, 0, size - radius);
+            ctx.lineTo(0, radius);
+            ctx.quadraticCurveTo(0, 0, radius, 0);
+            ctx.closePath();
+            ctx.fill();
+
+            const s = size / 64;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+
+            // Exercise mat
+            ctx.fillStyle = 'rgba(11, 15, 25, 0.4)';
+            ctx.beginPath();
+            ctx.roundRect(8 * s, 48 * s, 48 * s, 4 * s, 2 * s);
+            ctx.fill();
+
+            // Head
+            ctx.fillStyle = '#FFFFFF';
+            ctx.beginPath();
+            ctx.arc(19 * s, 21 * s, 5 * s, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Raised torso
+            ctx.strokeStyle = '#FFFFFF';
+            ctx.lineWidth = 6.5 * s;
+            ctx.beginPath();
+            ctx.moveTo(22 * s, 28 * s);
+            ctx.lineTo(31 * s, 44 * s);
+            ctx.stroke();
+
+            // Reaching arm
+            ctx.lineWidth = 4 * s;
+            ctx.beginPath();
+            ctx.moveTo(23 * s, 30 * s);
+            ctx.lineTo(33 * s, 27 * s);
+            ctx.stroke();
+
+            // Bent knees & legs
+            ctx.lineWidth = 5.5 * s;
+            ctx.beginPath();
+            ctx.moveTo(31 * s, 44 * s);
+            ctx.lineTo(42 * s, 29 * s);
+            ctx.lineTo(49 * s, 44 * s);
+            ctx.stroke();
+
+            // Foot anchored on mat
+            ctx.lineWidth = 4.5 * s;
+            ctx.beginPath();
+            ctx.moveTo(48 * s, 44 * s);
+            ctx.lineTo(53 * s, 44 * s);
+            ctx.stroke();
+
+            return canvas.toDataURL('image/png');
+        }
+
+        function setupPWA() {
+            try {
+                const icon192 = generateSitUpIconPNG(192);
+                const icon512 = generateSitUpIconPNG(512);
+                const currentUrl = window.location.href.split('#')[0].split('?')[0];
+
+                const manifestObj = {
+                    name: 'AI Sit Ups',
+                    short_name: 'AI Sit Ups',
+                    description: 'Treinador inteligente de abdominais (sit ups) com ajuste dinâmico por IA e contador de repetições.',
+                    start_url: currentUrl,
+                    scope: currentUrl.substring(0, currentUrl.lastIndexOf('/') + 1),
+                    display: 'standalone',
+                    orientation: 'portrait',
+                    background_color: '#0B0F19',
+                    theme_color: '#3B82F6',
+                    icons: [
+                        { src: icon192, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+                        { src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+                    ]
+                };
+
+                const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+                const manifestUrl = URL.createObjectURL(manifestBlob);
+                document.getElementById('pwa-manifest').setAttribute('href', manifestUrl);
+
+                if ('serviceWorker' in navigator && window.location.protocol === 'https:') {
+                    const swCode = `
+                        self.addEventListener('install', (e) => self.skipWaiting());
+                        self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
+                        self.addEventListener('fetch', (e) => {
+                            e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
+                        });
+                    `;
+                    const swBlob = new Blob([swCode], { type: 'application/javascript' });
+                    const swUrl = URL.createObjectURL(swBlob);
+                    navigator.serviceWorker.register(swUrl).catch(() => {});
+                }
+            } catch (e) {
+                // Ignore if running in sandboxed iframe
+            }
+        }
+
+        // ==================== INIT ====================
+        window.onload = function () {
+            setupPWA();
+            renderAll();
+            startReminderScheduler();
+            startAutoDriveSync();
+        };
+    </script>
+</body>
+</html>
